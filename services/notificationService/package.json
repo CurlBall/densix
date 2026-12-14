@@ -1,0 +1,22 @@
+{
+  "name": "notificationservice",
+  "version": "1.0.0",
+  "main": "notifications.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon ./notifications.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@guscarljer/densix-dependencies": "^2.2.0",
+    "dotenv": "^16.4.5",
+    "mongoose": "^8.8.1",
+    "mqtt": "^5.10.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

@@ -1,0 +1,186 @@
+services:
+  client:
+    image: client
+    container_name: client
+    env_file:
+    - .env
+    ports:
+      - "5173:5173"     
+    expose:
+      - 5173 
+    networks:
+      - mqtt_network
+
+  dentist-client:
+    image: dentist-client
+    container_name: dentist-client
+    env_file:
+    - .env
+    ports:
+      - "5174:5174"     
+    expose:
+      - 5174 
+    networks:
+      - mqtt_network
+
+  authorizationservice-1:
+    image: authorization
+    container_name: authorizationservice1
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - mqtt_network
+
+  authorizationservice-2:
+    image: authorization
+    container_name: authorizationservice2
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"  
+    networks:
+      - mqtt_network
+
+  patientservice-1:
+    image: patient
+    container_name: patientservice1
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"  
+    networks:
+      - mqtt_network
+
+  patientservice-2:
+    image: patient
+    container_name: patientservice2
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"  
+    networks:
+      - mqtt_network    
+
+  dentistservice-1:
+    image: dentist
+    container_name: dentistservice1
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"  
+    networks:
+      - mqtt_network
+
+  dentistservice-2:
+    image: dentist
+    container_name: dentistservice2
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"  
+    networks:
+      - mqtt_network     
+
+  notificationservice-1:
+    image: notification
+    container_name: notificationservice1
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"      
+    networks:
+      - mqtt_network
+
+  notificationservice-2:
+    image: notification
+    container_name: notificationservice2
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"      
+    networks:
+      - mqtt_network
+
+  bookingservice-1:
+    image: booking
+    container_name: bookingservice1
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"      
+    networks:
+      - mqtt_network
+
+  bookingservice-2:
+    image: booking
+    container_name: bookingservice2
+    env_file: 
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"      
+    networks:
+      - mqtt_network
+
+  express-gateway-1:
+    image: densix-gateway
+    container_name: express-gateway1
+    
+    networks:
+      - mqtt_network
+
+  express-gateway-2:
+    image: densix-gateway
+    container_name: express-gateway2
+   
+    networks:
+      - mqtt_network      
+
+  mosquitto22:
+    image: mosquitto
+    container_name: mosquitto22
+    expose:
+      - 1883
+    networks:
+      - mqtt_network
+
+  mosquitto23:
+    image: mosquitto
+    container_name: mosquitto23
+    expose:
+      - 1883
+    networks:
+      - mqtt_network
+
+  haproxy:
+    image: haproxy:2.6-alpine
+    container_name: mqtt-haproxy1
+    volumes:
+        - ./mosquitto_docker/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+        - "1883:1883"
+        - "8404:8404"
+    depends_on:
+        - mosquitto22
+        - mosquitto23
+    networks:
+      - mqtt_network 
+
+  haproxy-client:
+    image: haproxy:2.6-alpine
+    container_name: haproxy-client
+    volumes:
+        - ./mosquitto_docker/haproxy/haproxy2.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    ports:
+        - "3000:3000"
+        - "8403:8403"
+    depends_on:
+        - express-gateway-1
+        - express-gateway-2
+    networks:
+      - mqtt_network      
+
+networks:
+  mqtt_network:
+    driver: bridge   

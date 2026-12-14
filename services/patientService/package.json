@@ -1,0 +1,23 @@
+{
+  "name": "patientservice",
+  "version": "1.0.0",
+  "main": "patients.js",
+  "scripts": {
+    "test": "jest",
+    "dev": "nodemon ./patients.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@guscarljer/densix-dependencies": "^2.2.0",
+    "dotenv": "^16.4.5",
+    "jest": "^29.7.0",
+    "mongoose": "^8.8.1",
+    "mqtt": "^5.10.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

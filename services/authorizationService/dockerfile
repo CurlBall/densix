@@ -1,0 +1,8 @@
+FROM node:20
+ARG DEPENDENCIES
+ENV BROKER_URL="mqtt://haproxy:1883"
+WORKDIR /services/authorizationService
+COPY . .
+RUN npm install
+CMD ["node", "authorization.js"]
+EXPOSE 7000

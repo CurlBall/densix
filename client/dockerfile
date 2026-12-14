@@ -1,0 +1,8 @@
+FROM node:20
+ARG DEPENDENCIES
+ENV VITE_API_ENDPOINT="http://localhost:3000"
+WORKDIR /client
+COPY . .
+RUN npm install
+CMD ["npm", "run", "dev"]
+EXPOSE 5173

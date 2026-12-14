@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  bookingservice:
+    build:
+      context: ./services/bookingService
+    image: bookingservice:${CI_COMMIT_SHORT_SHA}
+
+  notificationservice:
+    build:
+      context: ./services/notificationService
+    image: notificationservice:${CI_COMMIT_SHORT_SHA}
+
+  patientservice:
+    build:
+      context: ./services/patientService
+    image: patientservice:${CI_COMMIT_SHORT_SHA}
+
+  dentistservice:
+    build:
+      context: ./services/dentistService
+    image: dentistservice:${CI_COMMIT_SHORT_SHA}
+
+  authorizationservice:
+    build:
+      context: ./services/authorizationService
+    image: authorizationservice:${CI_COMMIT_SHORT_SHA}
+    
+  express-gateway:
+    build:
+      context: ./express-gateway
+    image: express-gateway:${CI_COMMIT_SHORT_SHA}
+    ports:
+      - "3000:3000"
+
+ 
+    

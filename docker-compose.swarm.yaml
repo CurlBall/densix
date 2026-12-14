@@ -1,0 +1,240 @@
+version: '3.8'
+
+services:
+  client:
+    image: client
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      VITE_API_ENDPOINT: "http://localhost:3000"  
+    ports:
+      - "5173:5173"
+    networks:
+      - swarm_network
+
+  dentist-client:
+    image: dentist-client
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    ports:
+      - "5174:5174"
+    networks:
+      - swarm_network
+
+  authorizationservice-1:
+    image: authorization
+    deploy:
+      restart_policy:
+        condition: on-failure
+    placement:
+        constraints: [node.role == worker]        
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - swarm_network
+
+  authorizationservice-2:
+    image: authorization
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"
+    networks:
+      - swarm_network
+
+  patientservice-1:
+    image: patient
+    deploy:
+      restart_policy:
+        condition: on-failure
+    placement:
+        constraints: [node.role == worker]          
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - swarm_network
+
+  patientservice-2:
+    image: patient
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"
+    networks:
+      - swarm_network
+
+  dentistservice-1:
+    image: dentist
+    deploy:
+      restart_policy:
+        condition: on-failure
+    placement:
+        constraints: [node.role == worker]          
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - swarm_network
+
+  dentistservice-2:
+    image: dentist
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"
+    networks:
+      - swarm_network
+
+  notificationservice-1:
+    image: notification
+    deploy:
+      restart_policy:
+        condition: on-failure
+    placement:
+        constraints: [node.role == worker]          
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - swarm_network
+
+  notificationservice-2:
+    image: notification
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"
+    networks:
+      - swarm_network
+
+  bookingservice-1:
+    image: booking
+    deploy:
+      restart_policy:
+        condition: on-failure
+    placement:
+        constraints: [node.role == worker]          
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto22:1883"
+    networks:
+      - swarm_network
+
+  bookingservice-2:
+    image: booking
+    deploy:
+      restart_policy:
+        condition: on-failure
+    env_file:
+      - .env
+    environment:
+      BROKER_URL: "mqtt://mosquitto23:1883"
+    networks:
+      - swarm_network
+
+  express-gateway-1:
+    image: densix-gateway
+    deploy:
+      restart_policy:
+        condition: on-failure
+    ports:
+       - ":3000"    
+    expose:
+       - 3000  
+    networks:
+      - swarm_network
+
+  express-gateway-2:
+    image: densix-gateway
+    deploy:
+      restart_policy:
+        condition: on-failure
+    expose:
+      - 3000   
+    ports:
+       - ":3000"        
+    networks:
+      - swarm_network
+
+  mosquitto22:
+    image: mosquitto
+    deploy:
+      restart_policy:
+        condition: on-failure
+    expose:
+      - 1883
+    networks:
+      - swarm_network
+
+  mosquitto23:
+    image: mosquitto
+    deploy:
+      restart_policy:
+        condition: on-failure
+    expose:
+      - 1883
+    networks:
+      - swarm_network
+
+  haproxy:
+    image: haproxy:2.6-alpine
+    deploy:
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints: [node.role == manager]
+    volumes:
+      - ./mosquitto_docker/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "1883:1883"
+      - "8404:8404"
+    depends_on:
+      - mosquitto22
+      - mosquitto23
+    networks:
+      - swarm_network
+
+  haproxy-client:
+    image: haproxy:2.6-alpine
+    deploy:
+      restart_policy:
+        condition: on-failure
+    volumes:
+      - ./mosquitto_docker/haproxy/haproxy2.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "3000:3000"
+      - "8403:8403"
+    depends_on:
+      - express-gateway-1
+      - express-gateway-2
+    networks:
+      - swarm_network
+
+networks:
+  swarm_network:
+    driver: overlay

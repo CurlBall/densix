@@ -1,0 +1,98 @@
+stages:        # List of stages for jobs, and their order of execution
+  - build 
+  - test
+  - backup
+  
+
+.build-template:
+  image: docker:24.0.5
+  tags: 
+  - docker-build
+  services:
+    - name: docker:24.0.5-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2375" # Connect to Docker daemon over TCP
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "Building $SERVICE"
+    - docker-compose build ${SERVICE}
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+
+test:
+  image: node:20-alpine
+  stage: test
+  tags:
+    - docker
+  services:
+    - name: mvertes/alpine-mongo:latest
+      alias: mongo
+  variables:
+    TEST_URI: ${TEST_URI}?retryWrites=true&w=majority&appName=Cluster0
+    SENDGRIDAPIKEY: ${SENDGRIDAPIKEY}
+  script:
+    - npm install --save-dev jest
+    - npm install mqtt@latest readable-stream@3.6.0
+    - npm install --save-dev @guscarljer/densix-dependencies
+    - npm install --save-dev @sendgrid/mail
+    - cd services/dentistService
+    - npm test --detectOpenHandles
+    - cd ../patientService
+    - npm test --detectOpenHandles
+    
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+
+backup:
+    stage: backup
+    image: mongo:6.0
+    tags:
+      - docker
+    script: 
+      - chmod +x backup.sh
+      - ./backup.sh
+    variables:
+      AZURE_CLUSTER: $AZURE_CLUSTER
+      ATLAS_CLUSTER: $ATLAS_CLUSTER
+    only:
+      - schedules
+
+
+patientservice:       # These jobs run in the build stage, which runs first.
+  stage: build
+  variables:
+    SERVICE: patientservice
+  extends: .build-template
+
+notificationservice:       
+  stage: build
+  variables:
+    SERVICE: notificationservice
+  extends: .build-template
+
+dentistservice:      
+  stage: build
+  variables:
+    SERVICE: dentistservice
+  extends: .build-template
+
+bookingservice:       
+  stage: build
+  variables:
+    SERVICE: bookingservice
+  extends: .build-template
+
+express-gateway:       
+  stage: build
+  variables:
+    SERVICE: express-gateway
+  extends: .build-template
+
+authorizationservice:       
+  stage: build
+  variables:
+    SERVICE: authorizationservice
+  extends: .build-template
+  

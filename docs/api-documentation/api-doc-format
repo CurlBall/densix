@@ -1,0 +1,25 @@
+# Content
+- [Module Name](#modulename)
+    - [Functions](#functions)
+
+# ModuleName
+Some description
+## Functions Format
+
+
+### <u>module.func(param)</u>
+
+<u>Description:</u>
+Description
+
+<u>Params:</u><br/>
+`param` = Desciption
+
+<u>Returns:</u></br>
+`var` = Description
+
+<u>Example</u></br>
+```
+const variable = 'code'
+```
+<hr>
